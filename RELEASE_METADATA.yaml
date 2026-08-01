@@ -1,0 +1,20 @@
+schema_version: 1
+version: "1.0.0"
+release_date: 2026-08-01
+status: "preprint; not peer reviewed"
+title: "External validation of a weighted Gray-code codon metric across saturation-genome-editing assays: a negative grouped benchmark"
+author:
+  name: "Stassis Stashkevichyus"
+  given_names: "Stassis"
+  family_names: "Stashkevichyus"
+  orcid: "https://orcid.org/0009-0000-2294-705X"
+  affiliation: "Independent Researcher, Lithuania"
+  email: "theobserver.of.multiverses@proton.me"
+licenses:
+  manuscript_and_author_content: "CC-BY-4.0"
+  original_code: "MIT"
+  third_party_material: "source terms; see THIRD_PARTY_DATA.md and data/ATTRIBUTION.md"
+identifiers: []
+companion:
+  title: "A weighted Gray-code metric on the RNA codon graph: exact symmetries, translation fibers, and controlled null benchmarks"
+  version: "1.0.0"

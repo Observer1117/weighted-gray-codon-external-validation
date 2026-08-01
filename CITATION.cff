@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this work, cite the article title, author, version, and ORCID."
+title: "External validation of a weighted Gray-code codon metric across saturation-genome-editing assays: a negative grouped benchmark"
+type: article
+version: "1.0.0"
+date-released: 2026-08-01
+authors:
+  - family-names: Stashkevichyus
+    given-names: Stassis
+    orcid: "https://orcid.org/0009-0000-2294-705X"
+    affiliation: "Independent Researcher, Lithuania"
+    email: "theobserver.of.multiverses@proton.me"
+keywords:
+  - codon metric
+  - Gray code
+  - saturation genome editing
+  - missense variant effect
+  - grouped cross-validation
+  - negative result
+license: CC-BY-4.0

@@ -1,0 +1,21 @@
+# License map
+
+Copyright (c) 2026 Stassis Stashkevichyus.
+
+This repository contains material under more than one license. No license in
+this file overrides the terms of third-party material.
+
+1. `manuscript/`, author-created content in `figures/`, original analytical
+   outputs in `results/`, and project documentation are licensed under the
+   Creative Commons Attribution 4.0 International license (SPDX:
+   `CC-BY-4.0`). See `LICENSES/CC-BY-4.0.txt`.
+2. Original source code in `scripts/` and `tests/` is licensed under the MIT
+   License (SPDX: `MIT`). See `LICENSES/MIT.txt`.
+3. Raw MaveDB score sets, API metadata, reference sequences, and substitution
+   matrices retain their source terms. Processed tables derived from those
+   inputs are distributed with the applicable source attributions and under CC
+   BY 4.0 for the author's original selection, arrangement, and analysis. See
+   `THIRD_PARTY_DATA.md` and `data/ATTRIBUTION.md`.
+
+No endorsement by MaveDB, NCBI, Ensembl, or the original data creators is
+implied.

@@ -1,0 +1,12 @@
+Creative Commons Attribution 4.0 International
+SPDX-License-Identifier: CC-BY-4.0
+
+The material identified as CC BY 4.0 in the repository license map is licensed
+under the Creative Commons Attribution 4.0 International license.
+
+License deed: https://creativecommons.org/licenses/by/4.0/
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode.en
+
+You may share and adapt the licensed material for any purpose, provided that
+appropriate credit is given, a link to the license is supplied, and changes are
+indicated. No warranties are given. The linked legal code is controlling.

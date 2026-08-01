@@ -1,0 +1,22 @@
+{
+  "nucleotide_ridge": {
+    "columns": 51,
+    "nnz": 70884,
+    "rows": 23628
+  },
+  "protein_plus_codon": {
+    "columns": 657,
+    "nnz": 462647,
+    "rows": 23628
+  },
+  "protein_plus_saturated_nt": {
+    "columns": 707,
+    "nnz": 509903,
+    "rows": 23628
+  },
+  "protein_ridge": {
+    "columns": 656,
+    "nnz": 439019,
+    "rows": 23628
+  }
+}

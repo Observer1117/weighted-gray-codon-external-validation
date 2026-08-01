@@ -1,0 +1,741 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={External validation of a weighted Gray-code codon metric across saturation-genome-editing assays: a negative grouped benchmark},
+  pdfauthor={Stassis Stashkevichyus},
+  pdfsubject={Preprint v1.0.0; computational biology, saturation genome editing, and external validation; not peer reviewed},
+  pdfkeywords={codon metric, Gray code, saturation genome editing, missense variants, external validation, grouped cross-validation, negative result}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small External validation of a Gray-code codon metric}
+\rhead{\small Stassis Stashkevichyus}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+\newcommand{\dd}{\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rhoS}{\rho_{\mathrm S}}
+\newcommand{\AUROC}{\operatorname{AUROC}}
+\newcommand{\AP}{\operatorname{AP}}
+\newcommand{\RMSE}{\operatorname{RMSE}}
+\newcommand{\releaseversion}{1.0.0}
+
+\input{generated_macros.tex}
+
+\title{\textbf{External validation of a weighted Gray-code codon metric}\\
+across saturation-genome-editing assays:\\
+a negative grouped benchmark}
+\author{
+  Stassis Stashkevichyus\\
+  \small Independent Researcher, Lithuania\\
+  \small ORCID: \href{https://orcid.org/0009-0000-2294-705X}{0009-0000-2294-705X}\\
+  \small \href{mailto:theobserver.of.multiverses@proton.me}{theobserver.of.multiverses@proton.me}
+}
+\date{1 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\small Preprint v\releaseversion; not peer reviewed.
+\end{center}
+
+\begin{abstract}
+A companion mathematical study defines a fixed weighted Gray-code metric on
+RNA codons and shows that it is an exact weighted-Hamming metric.  Its internal
+synonymy benchmark does not establish external biological prediction.  We
+therefore evaluated the frozen metric on seven published saturation
+genome-editing score sets comprising \NVariants\ missense single-nucleotide
+variants at \NSites\ protein sites in \NGenes\ genes.  Variant HGVS strings were
+reconstructed against frozen coding transcripts; every syntactically eligible
+coding SNV matched its reference allele.  Assay scores were oriented and
+rescaled by synonymous and nonsense control medians.  The primary split held out
+entire genes, with both BRCA2 assays held out together.  A secondary split held
+out assays, and a diagnostic split held out contiguous protein-position blocks.
+
+The fixed codon score took only \NMetricLevels\ values on the SNV cohort and had
+leave-one-gene-out macro Spearman correlation
+\(\rhoS=\CodonMacroRho\).  Transparent amino-acid baselines performed better:
+Grantham, \(-\)BLOSUM62, and \(-\)PAM250 gave
+\(\rhoS=\GranthamMacroRho,\BlosumMacroRho,\PamMacroRho\), respectively.  A
+grouped protein-sequence ridge model gave
+\(\rhoS=\ProteinMacroRho\).  Adding the fixed codon score changed the macro
+correlation by only
+\(\Delta\rhoS=\DeltaGeneRho\), with a gene-cluster bootstrap interval
+\([\DeltaCILow,\DeltaCIHigh]\), an exact two-sided sign-flip
+\(p=\SignFlipP\), and positive changes in \PositiveGeneCount\ of six genes.
+The assay-held-out change was \(\Delta\rhoS=\DeltaAssayRho\).
+High-confidence classification was likewise unchanged:
+protein-only versus protein-plus-codon AUROC was
+\(\ProteinAUROC\) versus \(\CombinedAUROC\), and Brier score was
+\(\ProteinBrier\) versus \(\CombinedBrier\).
+
+The codon feature failed four of five predeclared success gates; the sole pass
+was that RMSE did not materially worsen.  Thus this frozen panel provides no
+evidence that the fixed metric contributes practically relevant incremental
+information for missense functional effects.  This negative result does not
+invalidate the metric as a finite mathematical object or address other codon
+phenotypes, but it rejects its use as a stand-alone or additive missense-effect
+predictor on the tested panel.
+\end{abstract}
+
+\noindent\textbf{Keywords:} codon metric; Gray code; saturation genome editing;
+missense variant effect; grouped cross-validation; calibration; negative
+validation.
+
+\section{Introduction}
+
+Discrete representations of the genetic code can be mathematically exact while
+remaining biologically non-predictive.  The companion study
+\citep{Stashkevichyus2026Gray} places the four nucleotides on fourth roots of
+unity, applies the binary-reflected Gray map, and proves that the resulting
+additive codon function is an ordinary weighted-Hamming metric.  It further
+shows that an internal standard-code task---separating synonymous from
+nonsynonymous one-step codon edges---is strongly confounded by codon position
+and is not conventionally exceptional under fiber-geometry-preserving null
+models.  The unresolved question is external: does the fixed metric predict
+measured biological effects of real variants?
+
+Multiplexed assays of variant effect quantify thousands of sequence variants in
+parallel \citep{FowlerFields2014}.  Saturation genome editing (SGE) is
+particularly useful here because variants are introduced at endogenous genomic
+loci, and published SGE maps provide transcript-level nucleotide changes,
+quantitative functional scores, synonymous controls, and nonsense controls.
+MaveDB supplies versioned public score sets and metadata for such experiments
+\citep{Rubin2025MaveDB}.  These data permit a nucleotide-exact test without
+mixing synonymous, nonsense, and missense outcomes in the primary endpoint.
+
+A credible external test requires more than a random row split.  Variants within
+the same gene, assay, and amino-acid site share sequence context and experimental
+noise.  Random splitting would allow closely related observations to enter both
+training and evaluation partitions.  Grouped validation is therefore required
+for the intended generalization claim \citep{Roberts2017}.  It is also necessary
+to compare the codon feature against amino-acid severity measures and
+protein-context models; otherwise a weak amino-acid signal can be
+misattributed to nucleotide geometry.
+
+This study asks a narrow question:
+
+\begin{quote}
+\emph{Does the fixed weighted Gray-code codon metric contain out-of-gene
+predictive information for experimentally measured effects of human missense
+SNVs after accounting for amino-acid substitution and local protein sequence?}
+\end{quote}
+
+The analysis was frozen locally before model fitting and association testing.
+It was not deposited in a public time-stamped registry and is therefore not
+described as a formal preregistration.  The protocol nevertheless fixes the
+datasets, transcript accessions, endpoint, features, grouped splits, penalty
+grid, uncertainty procedures, and five success gates.  A negative result was
+an explicitly admissible outcome.
+
+\section{Methods}
+
+\subsection{Frozen assay panel}
+
+Seven public score sets were selected by metadata and schema, before inspecting
+predictor--outcome associations.  Eligibility required a published human SGE
+experiment, a continuous score, an exact coding-transcript accession, and at
+least 200 reconstructed finite-score missense SNVs.  The panel comprises BAP1
+\citep{Waters2024BAP1}, DDX3X \citep{Radford2023DDX3X}, BRCA1
+\citep{Findlay2018}, RAD51C \citep{OlveraLeon2024RAD51C}, VHL
+\citep{Buckley2024VHL}, and two independently published BRCA2 assays in
+humanized mouse embryonic stem cells and HAP1 cells
+\citep{Sahu2025BRCA2,Huang2025BRCA2}.  The two BRCA2 experiments are distinct
+assays but one gene-level cluster.
+
+The exact MaveDB URNs, score and metadata response bytes, retrieval timestamp,
+licenses, transcript sources, and SHA-256 digests are stored in the frozen input
+manifest.  Raw files were not edited.  No assay was replaced after model
+fitting began.
+
+\subsection{Transcript reconstruction and consequence assignment}
+
+Version-qualified transcript accessions were taken from MaveDB metadata.
+RefSeq CDS sequences were retrieved through NCBI E-utilities.  Ensembl REST
+accepts stable transcript identifiers without the version suffix; the
+version-qualified identifier was retained in the registry, the returned CDS
+was frozen, and reference identity was then checked against every eligible
+variant.  The Ensembl and RefSeq BRCA2 CDS sequences were byte-identical
+(\(10{,}257\) nucleotides).
+
+HGVS coding variants were parsed only if they had the form
+\[
+  \texttt{[accession:]c.NX>Y},
+  \qquad X,Y\in\{A,C,G,T\},\quad X\neq Y,
+\]
+consistent with HGVS nomenclature \citep{DenDunnen2016}.  The reference base
+\(X\) had to equal the base at one-indexed CDS coordinate \(N\).  The standard
+nuclear genetic code (NCBI table 1) was used to reconstruct the reference and
+alternative codons and amino acids.
+
+The primary cohort retained finite-score variants that:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item changed exactly one coding nucleotide;
+  \item changed the encoded amino acid to a different non-stop amino acid; and
+  \item did not alter the initiating methionine at protein position 1.
+\end{enumerate}
+
+Intronic offsets, UTR changes, indels, multi-nucleotide variants, ambiguous
+alleles, reference mismatches, synonymous substitutions, nonsense
+substitutions, and start-loss variants were excluded from the primary cohort.
+Synonymous and nonsense SNVs were retained only as assay-orientation controls.
+
+An assay was required to have at least 20 finite-score synonymous and 20
+nonsense controls, at least 200 primary missense SNVs, reference mismatch rate
+at most \(1\%\), a complete CDS, and control-median separation at least
+\(0.25\) times the pooled control median absolute deviation.  Failure would
+have excluded the assay without replacement.
+
+\subsection{Cross-assay outcome normalization}
+
+Let \(s_{av}\) be the reported score of variant \(v\) in assay \(a\), and let
+\(m^{(a)}_{\rm syn}\) and \(m^{(a)}_{\rm stop}\) denote the median synonymous
+and nonsense scores.  The normalized functional-effect outcome was
+\begin{equation}
+  y_{av}
+  =
+  \frac{m^{(a)}_{\rm syn}-s_{av}}
+       {m^{(a)}_{\rm syn}-m^{(a)}_{\rm stop}}.
+  \label{eq:normalization}
+\end{equation}
+Thus the synonymous median is \(0\) and the nonsense median is \(1\), regardless
+of the original score direction.  Values outside \([0,1]\) were retained; no
+winsorization or rank normalization was applied.  Equation
+\eqref{eq:normalization} creates a common functional scale but does not make
+different assays biologically identical.
+
+\subsection{Frozen codon predictor}
+
+DNA bases were converted by \(T\mapsto U\).  Let
+\[
+ e(A)=0,\qquad e(C)=1,\qquad e(U)=2,\qquad e(G)=3
+\]
+and let \(\gamma:\mathbb Z/4\mathbb Z\to\mathbb F_2^2\) be the
+binary-reflected Gray map.  For a nucleotide substitution \(a\to b\), define
+\[
+ d_\phi(a,b)=2d_H\!\left(\gamma(e(a)),\gamma(e(b))\right),
+\]
+and let
+\[
+ d_{\rm class}(a,b)
+ =
+ \one\{\text{\(a\) and \(b\) belong to different purine/pyrimidine classes}\}.
+\]
+For a change at codon position \(j\), the frozen score is
+\begin{equation}
+C_{\rm codon}(a,b,j)
+=
+w_j\bigl[d_\phi(a,b)+d_{\rm class}(a,b)\bigr],
+\qquad (w_1,w_2,w_3)=(4,2,1).
+\label{eq:codon-score}
+\end{equation}
+No parameter of \eqref{eq:codon-score} was fitted to the external data.
+Because the primary variants are one-step SNVs, the score depends only on codon
+position and the changed base pair; the full six-coordinate codon embedding is
+not additionally used.
+
+\subsection{Scalar baselines and feature models}
+
+The unfitted scalar baselines were codon-position weight,
+transition/transversion status, exact Grantham distance
+\citep{Grantham1974}, negative BLOSUM62 score \citep{Henikoff1992}, and negative
+PAM250 score \citep{Dayhoff1978}.  Their primary comparison is rank
+correlation.  Raw RMSE is not reported because these scores are not on the
+outcome scale.
+
+Four ridge models were evaluated:
+
+\begin{description}[leftmargin=3.4cm,style=nextline,itemsep=4pt]
+  \item[\texttt{nucleotide\_ridge}]
+  Codon-position indicators, 12 directed nucleotide-change indicators, and
+  their 36 interactions.
+
+  \item[\texttt{protein\_ridge}]
+  Grantham, BLOSUM62, PAM250, reference and alternative amino-acid identities,
+  the directed amino-acid pair, normalized protein position, normalized
+  terminal distance, and an 11-residue position-specific local sequence
+  window.
+
+  \item[\texttt{protein\_plus\_codon}]
+  All protein features plus the single fixed score in
+  \eqref{eq:codon-score}.
+
+  \item[\texttt{protein\_plus\_saturated\_nt}]
+  All protein features plus the complete nucleotide feature set used by
+  \texttt{nucleotide\_ridge}.
+\end{description}
+
+The transparent protein model is intended as a controlled baseline, not as a
+state-of-the-art evolutionary or structure-aware predictor.  Continuous
+features used fixed outcome-independent scales: Grantham divided by \(100\),
+BLOSUM62 by \(5\), PAM250 by \(10\), and the codon metric by \(20\).  Position
+features already lie in \([0,1]\); indicators remain binary.
+
+For each outer fold and model, the ridge penalty was selected from
+\[
+  \{0.01,0.1,1,10,100,1000\}
+\]
+by grouped inner cross-validation minimizing macro validation-group RMSE.
+The selected model was then refitted on the full outer training partition.
+
+\subsection{Validation splits}
+
+The primary split was leave-one-gene-out.  Both BRCA2 assays were excluded
+together when BRCA2 was the test gene.  Assay metrics were first computed
+separately; the two BRCA2 assay metrics were averaged, and all six genes then
+received equal weight in the macro estimand.
+
+The secondary split was leave-one-assay-out.  This permits the other BRCA2
+assay in training when one BRCA2 assay is tested and is therefore weaker than
+the primary gene-held-out split.  It is reported as a transfer diagnostic, not
+as the principal claim.
+
+A third diagnostic divided the unique protein sites of each assay into five
+contiguous position blocks.  Models were trained and tuned only on the
+remaining four blocks of the same assay.  This estimates interpolation across
+protein regions and does not establish external gene generalization.
+
+\subsection{Metrics, calibration, and dependence}
+
+The primary metric was macro gene-level Spearman correlation.  Secondary
+continuous metrics were Pearson correlation, RMSE, mean absolute error,
+out-of-sample \(R^2\), and calibration intercept and slope from
+\[
+  y = a+b\widehat y.
+\]
+Calibration is essential because discrimination alone does not establish
+quantitative agreement \citep{VanCalster2019}.
+
+For a secondary high-confidence binary task, variants with \(y\leq0.3\) were
+called functionally normal and variants with \(y\geq0.7\) functionally
+abnormal; the gray zone was excluded only from this task.  A one-dimensional
+logistic calibration was fitted to each model's continuous training
+predictions and applied to the outer test fold.  AUROC, average precision,
+Brier score, and ten-bin expected calibration error were reported.
+
+Variants sharing an amino-acid site are dependent.  Assay-level uncertainty was
+therefore estimated with \(2{,}000\) site-cluster bootstrap replicates.  The
+primary paired comparison used the six gene-level differences, \(10{,}000\)
+gene-cluster bootstrap replicates, and all \(2^6\) sign flips.  The bootstrap
+interval is a finite-panel sensitivity interval, not a population-sampling
+confidence interval for all human genes.  Random seed \(20260727\) was fixed.
+
+\subsection{Predeclared decision rule}
+
+The metric was declared to support an external incremental-prediction claim
+only if \emph{all} of the following held for
+\texttt{protein\_plus\_codon} versus \texttt{protein\_ridge}:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item leave-one-gene-out macro \(\Delta\rhoS\geq0.02\);
+  \item lower endpoint of the gene-cluster bootstrap interval \(>0\);
+  \item positive \(\Delta\rhoS\) in at least five of six genes;
+  \item macro RMSE worsening at most \(2\%\); and
+  \item positive macro \(\Delta\rhoS\) under leave-one-assay-out validation.
+\end{enumerate}
+
+Failure of any item rejects the incremental claim on the frozen panel.
+Codon-only macro \(\rhoS<0.10\) was separately designated practically weak.
+
+\section{Results}
+
+\subsection{Reconstruction and cohort quality}
+
+All seven assays passed the frozen quality criteria (Table
+\ref{tab:datasets}).  Among syntactically eligible coding SNVs, the reference
+mismatch rate was exactly zero in every assay.  The final cohort contained
+\NVariants\ missense SNVs at \NSites\ unique gene--protein sites, covering 150
+directed amino-acid changes.  Assay sizes ranged from \(1{,}129\) VHL variants
+to \(4{,}723\) BAP1 variants.  Each assay contained at least 60 nonsense and 386
+synonymous controls.
+
+The fixed score attained only the values
+\[
+  \{2,3,4,5,6,8,10,12,20\}.
+\]
+This nine-level support is a direct consequence of evaluating a
+position-by-base-change score only on one-step SNVs.
+
+\subsection{Scalar baselines}
+
+The fixed codon score had macro
+\(\rhoS=\CodonMacroRho\), below the predeclared \(0.10\) practical threshold.
+Assay-level values ranged from \(-0.0209\) in BRCA2 mESC to \(0.0425\) in BAP1
+(Table \ref{tab:assay-rho}).  The sign was negative in three of seven assays.
+
+All three amino-acid severity baselines were materially stronger:
+\[
+  \rho_{\mathrm S,\,\rm Grantham}=\GranthamMacroRho,\qquad
+  \rho_{\mathrm S,\,-\mathrm{BLOSUM62}}=\BlosumMacroRho,\qquad
+  \rho_{\mathrm S,\,-\mathrm{PAM250}}=\PamMacroRho.
+\]
+The fitted saturated nucleotide model alone reached
+\(\rhoS=0.138107\), still below the protein ridge.  Figure
+\ref{fig:performance} shows both macro and assay-level ranking performance.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/external_performance.pdf}
+  \caption{External predictive performance. \textbf{A}, leave-one-gene-out
+  macro Spearman correlations. \textbf{B}, assay-level correlations from the
+  same gene-held-out predictions. Protein-only and protein-plus-codon points
+  nearly coincide in every assay.}
+  \label{fig:performance}
+\end{figure}
+
+\subsection{Gene-held-out fitted models}
+
+The transparent protein ridge achieved macro
+\(\rhoS=\ProteinMacroRho\), \(\RMSE=\ProteinRMSE\), and
+\(R^2=\ProteinRtwo\).  Adding the codon feature produced
+\(\rhoS=\CombinedMacroRho\), \(\RMSE=\CombinedRMSE\), and
+\(R^2=\CombinedRtwo\) (Table \ref{tab:primary-performance}).  The visible
+equality after ordinary rounding hides a much smaller difference:
+\[
+  \Delta\rhoS
+  =
+  \rho_{\mathrm S,\,\rm protein+codon}
+  -\rho_{\mathrm S,\,\rm protein}
+  =
+  \DeltaGeneRho.
+\]
+
+The complete nucleotide extension did not rescue ranking:
+\(\rhoS=\SaturatedMacroRho\), slightly below protein-only.  It reduced macro
+RMSE modestly but did not improve the primary rank criterion.  Thus neither the
+single fixed score nor the saturated position-by-directed-substitution table
+added stable out-of-gene rank information to the protein baseline.
+
+\subsection{Incremental effect and failure gates}
+
+The gene-cluster bootstrap interval for \(\Delta\rhoS\) was
+\[
+  [\DeltaCILow,\DeltaCIHigh],
+\]
+more than two orders of magnitude below the predeclared minimum improvement of
+\(0.02\).  The exact sign-flip test gave \(p=\SignFlipP\).  Changes were
+positive in \PositiveGeneCount\ of six genes, with individual differences from
+\(-1.849\times10^{-4}\) in BAP1 to \(1.130\times10^{-4}\) in the
+equal-weight BRCA2 mean (Table \ref{tab:paired}).
+
+Site-cluster intervals included zero in six assays.  The BAP1 interval was
+entirely negative, but its magnitude remained only \(O(10^{-4})\) (Figure
+\ref{fig:incremental}; Table \ref{tab:site-bootstrap}).  The maximum absolute
+assay-level point change was \(4.052\times10^{-4}\).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/incremental_effect_and_calibration.pdf}
+  \caption{\textbf{A}, assay-level protein-plus-codon minus protein-only
+  Spearman changes with 95\% site-cluster bootstrap intervals, shown on a
+  \(10^4\) scale. \textbf{B}, leave-one-gene-out continuous calibration by
+  prediction decile. The two calibration curves are visually indistinguishable.}
+  \label{fig:incremental}
+\end{figure}
+
+Four of five required gates failed (Table \ref{tab:gates}).  The only pass was
+non-inferiority of RMSE: the relative worsening was
+\(\RelativeRMSEChange\), far below \(2\%\).  This is not evidence of improvement.
+The assay-held-out change was negative,
+\(\Delta\rhoS=\DeltaAssayRho\).  The conjunction rule therefore rejects the
+incremental-prediction claim.
+
+\subsection{Calibration and high-confidence classification}
+
+Continuous calibration slopes were \(\ProteinCalibrationSlope\) for
+protein-only and \(\CombinedCalibrationSlope\) after adding the codon feature.
+Both slopes indicate some under-dispersion of held-out predictions, but their
+difference is negligible.
+
+For the secondary high-confidence task, protein-only and protein-plus-codon
+AUROC values were \(\ProteinAUROC\) and \(\CombinedAUROC\), respectively.
+Average precision changed from \(\ProteinAP\) to \(\CombinedAP\), and Brier
+score from \(\ProteinBrier\) to \(\CombinedBrier\).  Mean ten-bin expected
+calibration error was \(\MeanProteinECE\) versus \(\MeanCombinedECE\).
+No metric shows practically relevant improvement.
+
+\subsection{Site-blocked diagnostic}
+
+Within-assay five-block validation was harder than gene-level transfer for the
+transparent protein model because entire contiguous protein regions were
+withheld.  Protein-only macro \(\rhoS\) was \(\SiteProteinRho\), and
+protein-plus-codon was \(\SiteCombinedRho\), a change of only
+\(\SiteDeltaRho\).  The saturated nucleotide extension reached
+\(\rhoS=0.167580\), but this within-assay interpolation result does not
+generalize to the primary external-gene setting.
+
+\noindent\begin{minipage}{\textwidth}
+\subsection{Failure analysis}
+
+The normalized outcome was non-monotone across the score's nine attainable
+levels (Figure \ref{fig:levels}).  Values \(6\) and \(10\) had larger mean
+effects than adjacent levels, while medians remained low and broadly similar.
+Large within-level interquartile ranges show that amino-acid site and
+substitution context dominate the coarse codon category.
+\end{minipage}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/codon_metric_levels.pdf}
+  \caption{Normalized functional outcomes across the nine attainable fixed
+  codon-metric values. Vertical bars are interquartile ranges, circles are
+  medians, and crosses joined by a line are means. The sequence is not
+  monotone in metric value.}
+  \label{fig:levels}
+\end{figure}
+
+After subtracting held-out protein-model predictions, assay-level Spearman
+correlations between codon score and residual ranged from \(-0.0161\) to
+\(0.0179\).  Adding the codon score changed residual RMSE by less than
+\(6\times10^{-5}\) in every assay.  The failure is therefore not attributable
+only to a weak stand-alone scale: the score also lacks stable residual
+information conditional on the declared protein features.
+
+\input{generated_tables.tex}
+\FloatBarrier
+
+\section{Discussion}
+
+\subsection{Principal conclusion}
+
+The external result is decisively negative at the predeclared practical scale.
+On \NVariants\ experimentally measured missense SNVs, the fixed codon metric
+has almost zero raw rank association with functional effect and contributes no
+meaningful out-of-gene improvement after amino-acid and local-sequence features
+are included.  The finite-panel interval for the macro improvement is
+\([\DeltaCILow,\DeltaCIHigh]\), whereas the required minimum was \(0.02\).
+This is not merely a failure to cross a conventional \(p\)-value threshold; the
+estimated effect and its sensitivity range are both orders of magnitude below
+the declared useful scale.
+
+The negative result is structurally intelligible.  On a one-step SNV,
+\eqref{eq:codon-score} collapses the codon representation to a
+position-by-nucleotide-change lookup with nine output levels.  SGE outcomes,
+by contrast, depend strongly on which residue is altered, what amino acid
+replaces it, the surrounding sequence, domain structure, cellular selection,
+and potentially RNA processing.  A coarse nucleotide category cannot encode
+these determinants.  The stronger performance of BLOSUM62, PAM250, Grantham,
+and the local protein model is therefore expected rather than paradoxical.
+
+\subsection{What the result does and does not reject}
+
+The analysis rejects the following claim on the frozen panel:
+
+\begin{quote}
+The fixed weighted Gray-code codon score supplies practically relevant
+stand-alone or incremental prediction of missense functional effects across
+held-out genes.
+\end{quote}
+
+It does \emph{not} reject the companion mathematical results.  A function can
+be a valid metric, admit exact symmetries, and provide a useful visualization
+without predicting a chosen biological phenotype.  Nor does this study decide
+whether the standard genetic code is globally error-minimizing under other
+amino-acid cost functions or null ensembles.
+
+The result is also phenotype-specific.  Codon geometry may be more plausibly
+tested against phenomena that retain synonymous-codon information, including
+translation efficiency, tRNA adaptation, codon-pair effects, mRNA structure,
+or context-dependent mutation processes.  Those are different endpoints and
+require different covariates and controls.  They cannot be inferred from the
+present missense-only analysis.
+
+\subsection{Strengths}
+
+Several design choices make the negative result difficult to attribute to a
+trivial implementation defect:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item exact transcript reconstruction produced zero reference mismatches;
+  \item synonymous and nonsense controls fixed assay direction without entering
+  the primary missense endpoint;
+  \item the metric and all success thresholds were fixed before fitting;
+  \item genes, not random rows, defined the primary held-out units;
+  \item amino-acid matrices and a local protein model provided explicit
+  comparators;
+  \item the complete saturated nucleotide table tested whether the single
+  codon score merely under-parameterized a real nucleotide signal;
+  \item calibration and RMSE were checked in addition to discrimination; and
+  \item site-cluster and gene-cluster procedures respected major dependence
+  structures.
+\end{enumerate}
+
+\subsection{Limitations}
+
+The conclusions remain bounded.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item The panel contains six human genes, enriched for cancer and DNA-repair
+  biology.  It is not a random sample of genes, organisms, tissues, or assay
+  mechanisms.
+
+  \item SGE scores measure assay-specific cellular phenotypes.  Median control
+  normalization aligns two anchors but cannot make the full outcome
+  distributions exchangeable.
+
+  \item Exonic missense SNVs near splice boundaries can influence RNA
+  processing.  Such real functional effects were not removed because a uniform
+  splice-distance annotation was not available for every frozen transcript.
+
+  \item The protein ridge is deliberately transparent and does not use
+  evolutionary alignments, three-dimensional structures, AlphaMissense, or a
+  protein language model.  A stronger baseline may improve absolute
+  performance.  It would not retroactively create a signal in the fixed feature,
+  but it could alter the residual estimand and should be tested in a future
+  independent benchmark.
+
+  \item Only the fixed parameters from the companion study were tested.
+  Data-driven retuning on this panel would invalidate the external claim and
+  was therefore prohibited.  Other codon representations remain separate
+  hypotheses.
+
+  \item Six gene clusters limit population-level inference.  The reported
+  bootstrap interval describes sensitivity within this finite panel.  It should
+  not be interpreted as a confidence interval for all possible genes.
+
+  \item The protocol was frozen locally but not publicly time-stamped.  The
+  complete file is included for audit, and this limitation is stated to prevent
+  mislabeling the work as preregistered.
+\end{enumerate}
+
+\subsection{Future validation}
+
+Any successor study should be versioned before examining new outcomes.  The
+most informative extension would add prospectively selected SGE genes from
+different functional classes, retain gene-held-out evaluation, and incorporate
+precomputed evolutionary and structure-aware scores.  If the hypothesis shifts
+to clinical pathogenicity, ascertainment, mutational opportunity, population
+frequency, splice effects, and transcript choice must be modeled explicitly.
+If it shifts to synonymous-codon phenotypes, the present missense endpoint
+should be abandoned rather than mixed with a new task.
+
+\section{Conclusion}
+
+The weighted Gray-code construction remains an exact finite codon metric.
+External biological validation, however, does not support it as a missense
+functional-effect predictor.  On seven published SGE assays, its codon-only
+macro correlation is \(\CodonMacroRho\), and adding it to a protein baseline
+changes leave-one-gene-out correlation by only \(\DeltaGeneRho\).  Four of five
+predeclared gates fail.  The scientifically correct disposition is therefore
+to retain the mathematical result, reject the external predictive claim on the
+frozen panel, and redirect future codon-level hypotheses toward phenotypes that
+actually preserve codon information.
+
+\clearpage
+\section*{Data and code availability}
+
+The source bundle accompanying this manuscript contains the exact public
+MaveDB score and metadata responses, frozen transcript CDS files, NCBI
+BLOSUM62 and PAM250 matrices, the standard genetic-code table, all processing
+and modeling scripts, out-of-fold predictions, result tables, figures, tests,
+and a SHA-256 manifest.  Source accessions, licenses, retrieval time, and
+primary publication DOIs are recorded in the data attribution file.  A public
+repository URL or archival DOI is intentionally not asserted in this preprint
+version.  Persistent identifiers will be added only after public deposit,
+without changing the scientific content of the release.
+
+\section*{Ethics statement}
+
+This study reanalyzes public, aggregate variant-effect data and contains no
+new human participants or identifiable individual-level records.
+
+\section*{Author contributions}
+
+Stassis Stashkevichyus conceived the validation question, specified the claim
+boundaries, curated the frozen assay panel, developed and verified the analysis,
+interpreted the results, and wrote the manuscript.
+
+\section*{Funding}
+
+No external funding was received.
+
+\section*{Competing interests}
+
+The author declares no competing interests.
+
+\section*{AI assistance disclosure}
+
+OpenAI ChatGPT and Codex assisted with drafting, code generation, debugging,
+and editorial review; they are not authors.  The author verified the source
+records, implementation, outputs, interpretation, and final text and retains
+responsibility for the conclusions.  Frozen outputs and regression tests
+enable independent checking.
+
+\section*{License}
+
+Copyright 2026 Stassis Stashkevichyus.  The manuscript and author-created
+figures and tables are licensed under CC BY 4.0; original source code is under
+the MIT License.  MaveDB score sets and other third-party material retain the
+source terms documented in the accompanying bundle.
+
+\clearpage
+\appendix
+
+\section{Deterministic reconstruction algorithm}
+
+For each score-set row, the executable reconstruction performs the following
+ordered operations:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item parse a simple coding HGVS SNV;
+  \item verify accession when present;
+  \item verify CDS bounds and the reference nucleotide;
+  \item identify the containing codon and within-codon position;
+  \item replace exactly one base and translate both codons;
+  \item classify synonymous, nonsense, start-loss, or missense consequence;
+  \item retain only finite-score missense variants in the primary cohort;
+  \item compute exact integer codon cost and amino-acid baselines; and
+  \item construct the fixed local protein window.
+\end{enumerate}
+
+Rows are sorted deterministically by assay, coding coordinate, alternative
+base, and MaveDB accession.  Exact duplicate primary HGVS variants within an
+assay cause the pipeline to stop rather than silently average them.
+
+\section{Reproducibility contract}
+
+The complete analysis is reproduced by:
+
+\begin{verbatim}
+python3 scripts/download_frozen_data.py
+PYTHONPATH=scripts python3 scripts/prepare_variants.py
+PYTHONPATH=scripts python3 scripts/run_models.py
+PYTHONPATH=scripts python3 scripts/run_site_blocked.py
+PYTHONPATH=scripts python3 scripts/run_uncertainty.py
+MPLCONFIGDIR=/tmp/article2-mpl PYTHONPATH=scripts \
+  python3 scripts/make_figures.py
+PYTHONPATH=scripts python3 scripts/make_latex_results.py
+PYTHONPATH=scripts python3 -m unittest discover -s tests -v
+\end{verbatim}
+
+The expensive nested predictions are checkpointed only after the compressed
+file is read back successfully.  Reusing selected penalties requires the
+explicit \texttt{--reuse-alpha-selection} option.  Reusing predictions requires
+\texttt{--reuse-predictions}; neither option changes the frozen estimator.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

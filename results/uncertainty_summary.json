@@ -1,0 +1,7 @@
+{
+  "maximum_absolute_point_delta": 0.00040520379230338244,
+  "mean_binary_ece_combined": 0.047491968586390085,
+  "mean_binary_ece_protein": 0.04755703846778158,
+  "site_bootstrap_replicates": 2000,
+  "site_bootstrap_rows": 28
+}

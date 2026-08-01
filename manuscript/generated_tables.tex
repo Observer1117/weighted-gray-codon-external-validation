@@ -1,0 +1,118 @@
+\begin{table}[t]
+\centering
+\caption{Frozen assay panel and reconstruction quality control. All syntactically eligible coding SNVs matched the declared transcript reference.}
+\label{tab:datasets}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Assay & Transcript & Missense & Syn. ctrl & Stop ctrl & Mismatch \\
+\midrule
+\texttt{BAP1\_SGE} & \texttt{ENST00000460680.6} & 4,723 & 1,542 & 218 & 0.00\% \\
+\texttt{BRCA1\_SGE} & \texttt{NM\_007294.3} & 2,077 & 579 & 138 & 0.00\% \\
+\texttt{BRCA2\_HAP1\_SGE} & \texttt{NM\_000059.4} & 4,583 & 1,345 & 342 & 0.00\% \\
+\texttt{BRCA2\_mESC\_SGE} & \texttt{ENST00000380152.8} & 4,387 & 1,314 & 309 & 0.00\% \\
+\texttt{DDX3X\_SGE} & \texttt{ENST00000644876.2} & 4,380 & 1,293 & 276 & 0.00\% \\
+\texttt{RAD51C\_SGE} & \texttt{ENST00000337432.9} & 2,349 & 765 & 153 & 0.00\% \\
+\texttt{VHL\_SGE} & \texttt{ENST00000256474.3} & 1,129 & 386 & 60 & 0.00\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Leave-one-gene-out macro performance. RMSE and \(R^2\) are omitted for unfitted scalar ranking scores because their raw scales are not outcome-calibrated. Binary metrics use the predeclared high-confidence subset.}
+\label{tab:primary-performance}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Spearman & RMSE & \(R^2\) & AUROC & AP & Brier \\
+\midrule
+Fixed codon metric & 0.006 & -- & -- & 0.507 & 0.148 & 0.126 \\
+Grantham & 0.136 & -- & -- & 0.640 & 0.230 & 0.123 \\
+$-$BLOSUM62 & 0.192 & -- & -- & 0.684 & 0.237 & 0.120 \\
+$-$PAM250 & 0.171 & -- & -- & 0.661 & 0.232 & 0.121 \\
+Nucleotide ridge & 0.138 & 0.394 & -0.007 & 0.626 & 0.230 & 0.122 \\
+Protein ridge & 0.246 & 0.382 & 0.047 & 0.736 & 0.369 & 0.113 \\
+Protein + codon & 0.246 & 0.382 & 0.047 & 0.736 & 0.369 & 0.113 \\
+Protein + saturated nt & 0.243 & 0.381 & 0.055 & 0.734 & 0.364 & 0.113 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Assay-level Spearman correlations under the gene-held-out predictions.}
+\label{tab:assay-rho}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Assay & Gene & Codon & \( - \)BLOSUM62 & Protein & Protein+codon \\
+\midrule
+\texttt{BAP1\_SGE} & BAP1 & 0.042 & 0.116 & 0.183 & 0.182 \\
+\texttt{BRCA1\_SGE} & BRCA1 & 0.008 & 0.273 & 0.252 & 0.252 \\
+\texttt{BRCA2\_HAP1\_SGE} & BRCA2 & 0.013 & 0.149 & 0.183 & 0.183 \\
+\texttt{BRCA2\_mESC\_SGE} & BRCA2 & -0.021 & 0.183 & 0.188 & 0.188 \\
+\texttt{DDX3X\_SGE} & DDX3X & -0.017 & 0.149 & 0.193 & 0.193 \\
+\texttt{RAD51C\_SGE} & RAD51C & -0.001 & 0.252 & 0.310 & 0.310 \\
+\texttt{VHL\_SGE} & VHL & 0.009 & 0.200 & 0.353 & 0.353 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Predeclared incremental-prediction gates for protein+codon versus protein-only. All five gates were required.}
+\label{tab:gates}
+\small
+\begin{tabular}{lrl}
+\toprule
+Criterion & Observed & Decision \\
+\midrule
+Macro $\Delta\rho\geq0.02$ & $\displaystyle 5.056\times10^{-7}$ & \textbf{Fail} \\
+Bootstrap lower bound $>0$ & $\displaystyle -8.229\times10^{-5}$ & \textbf{Fail} \\
+Positive in $\geq5/6$ genes & 3/6 & \textbf{Fail} \\
+RMSE worsening $\leq2\%$ & 0.0028\% & \textbf{Pass} \\
+Assay-held-out $\Delta\rho>0$ & $\displaystyle -1.686\times10^{-5}$ & \textbf{Fail} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Paired gene-level incremental effects. BRCA2 is the equal-weight mean of its two assays.}
+\label{tab:paired}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Gene & Protein \(\rho\) & Protein+codon \(\rho\) & \(\Delta\rho\) \\
+\midrule
+BAP1 & 0.182675 & 0.182490 & $-1.849\times10^{-4}$ \\
+BRCA1 & 0.251599 & 0.251587 & $-1.107\times10^{-5}$ \\
+BRCA2 & 0.185509 & 0.185622 & $1.130\times10^{-4}$ \\
+DDX3X & 0.193166 & 0.193164 & $-1.355\times10^{-6}$ \\
+RAD51C & 0.309958 & 0.310014 & $5.616\times10^{-5}$ \\
+VHL & 0.352534 & 0.352565 & $3.121\times10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Site-cluster bootstrap intervals for assay-level \(\Delta\rho\). Intervals are finite-panel sensitivity intervals.}
+\label{tab:site-bootstrap}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Assay & Point & 2.5\% & 97.5\% \\
+\midrule
+\texttt{BAP1\_SGE} & $-1.849\times10^{-4}$ & $-3.475\times10^{-4}$ & $-1.771\times10^{-5}$ \\
+\texttt{BRCA1\_SGE} & $-1.107\times10^{-5}$ & $-1.822\times10^{-4}$ & $1.811\times10^{-4}$ \\
+\texttt{BRCA2\_HAP1\_SGE} & $-1.791\times10^{-4}$ & $-7.022\times10^{-4}$ & $3.931\times10^{-4}$ \\
+\texttt{BRCA2\_mESC\_SGE} & $4.052\times10^{-4}$ & $-1.686\times10^{-4}$ & $1.026\times10^{-3}$ \\
+\texttt{DDX3X\_SGE} & $-1.355\times10^{-6}$ & $-1.295\times10^{-4}$ & $1.351\times10^{-4}$ \\
+\texttt{RAD51C\_SGE} & $5.616\times10^{-5}$ & $-2.197\times10^{-4}$ & $2.840\times10^{-4}$ \\
+\texttt{VHL\_SGE} & $3.121\times10^{-5}$ & $-4.032\times10^{-4}$ & $4.196\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+

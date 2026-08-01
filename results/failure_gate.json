@@ -1,0 +1,21 @@
+{
+  "claim_supported": false,
+  "codon_only_macro_spearman": 0.006178173732291055,
+  "codon_only_practically_weak_below_0_10": true,
+  "delta_macro_spearman_leave_assay_out": -1.686014101270894e-05,
+  "delta_macro_spearman_leave_gene_out": 5.055683678090173e-07,
+  "exact_two_sided_sign_flip_p": 1.0,
+  "gates": {
+    "bootstrap_lower_bound_above_zero": false,
+    "delta_macro_spearman_at_least_0_02": false,
+    "leave_assay_out_delta_positive": false,
+    "positive_in_at_least_five_of_six_genes": false,
+    "rmse_not_worse_by_more_than_2pct": true
+  },
+  "gene_cluster_bootstrap_95_interval": [
+    -8.229464014085364e-05,
+    6.507343407366473e-05
+  ],
+  "positive_gene_count": 3,
+  "relative_macro_rmse_change": 2.7961418695333184e-05
+}

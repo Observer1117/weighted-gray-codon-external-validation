@@ -1,0 +1,25 @@
+{
+  "n_assays": 7,
+  "n_genes": 6,
+  "n_primary_missense": 23628,
+  "n_unique_aa_changes": 150,
+  "n_unique_codon_metric_values": 9,
+  "n_unique_sites": 3004,
+  "per_assay": {
+    "BAP1_SGE": 4723,
+    "BRCA1_SGE": 2077,
+    "BRCA2_HAP1_SGE": 4583,
+    "BRCA2_mESC_SGE": 4387,
+    "DDX3X_SGE": 4380,
+    "RAD51C_SGE": 2349,
+    "VHL_SGE": 1129
+  },
+  "per_gene": {
+    "BAP1": 4723,
+    "BRCA1": 2077,
+    "BRCA2": 8970,
+    "DDX3X": 4380,
+    "RAD51C": 2349,
+    "VHL": 1129
+  }
+}
