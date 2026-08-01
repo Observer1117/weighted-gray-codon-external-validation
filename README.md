@@ -1,7 +1,10 @@
 # Article II: external biological validation
 
-**Version:** `v1.0.0` (1 August 2026)  
-**Status:** preprint; not peer reviewed
+- **Version:** `v1.0.0` (1 August 2026)
+- **Status:** preprint; not peer reviewed
+- **DOI:** [`10.17605/OSF.IO/RSA4T`](https://doi.org/10.17605/OSF.IO/RSA4T)
+- **Archival record:** [OSF Registration](https://osf.io/rsa4t/)
+- **GitHub release:** [`v1.0.0`](https://github.com/Observer1117/weighted-gray-codon-external-validation/releases/tag/v1.0.0)
 
 This repository is the complete reproducibility bundle for:
 
@@ -63,7 +66,12 @@ processed data explicitly record that transformations were made. The
 manuscript and author-created figures/tables are CC BY 4.0, original code is
 MIT, and the complete scope map is in `LICENSE`.
 
-This release intentionally contains no DOI or public repository URL. Those
-identifiers will be added only after the bytes are deposited publicly. The
-companion mathematical article is released as a separate preprint; the two
+The immutable archival record for this version is the OSF Registration
+[`10.17605/OSF.IO/RSA4T`](https://doi.org/10.17605/OSF.IO/RSA4T). The DOI was
+assigned after the public release and added here as a metadata-only update. The
+tagged commit, PDF, source bundle, manifests, and release assets remain frozen.
+
+The companion mathematical article is released as a separate preprint:
+[repository](https://github.com/Observer1117/weighted-gray-codon-geometry),
+[DOI `10.17605/OSF.IO/XHD46`](https://doi.org/10.17605/OSF.IO/XHD46). The two
 papers should be cited and interpreted together.

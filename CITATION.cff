@@ -4,6 +4,9 @@ title: "External validation of a weighted Gray-code codon metric across saturati
 type: article
 version: "1.0.0"
 date-released: 2026-08-01
+doi: "10.17605/OSF.IO/RSA4T"
+url: "https://doi.org/10.17605/OSF.IO/RSA4T"
+repository-code: "https://github.com/Observer1117/weighted-gray-codon-external-validation"
 authors:
   - family-names: Stashkevichyus
     given-names: Stassis
