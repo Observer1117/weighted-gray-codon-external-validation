@@ -1,0 +1,84 @@
+schema:
+  name: "observer-research-output"
+  version: "1.0.0"
+
+work:
+  id: "WGCX-1.0.0"
+  title: "External validation of a weighted Gray-code codon metric across saturation-genome-editing assays: a negative grouped benchmark"
+  short_title: "Weighted Gray-Code Codon Geometry — Article II"
+  metadata_record_version: "1.0.0"
+  citation_version: "1.0.0"
+  release_tag: "v1.0.0"
+  resource_type: "external-validation-preprint"
+  language: "en"
+  peer_reviewed: false
+
+author:
+  given_name: "Stassis"
+  family_name: "Stashkevichyus"
+  display_name: "Stassis Stashkevichyus"
+  role: "Independent Researcher"
+  location: "Vilnius, Lithuania"
+  orcid: "https://orcid.org/0009-0000-2294-705X"
+  email: "theobserver.of.multiverses@proton.me"
+
+project:
+  name: "The Observer of Multiverses"
+  website: "https://theobserverofmultiverses.info"
+  author_entity: false
+
+publication:
+  release_status: "preprint"
+  review_status: "not-peer-reviewed"
+  doi: "10.17605/OSF.IO/RSA4T"
+  doi_scope: "article-v1.0.0"
+  osf_registration_url: "https://osf.io/rsa4t/"
+  repository_url: "https://github.com/Observer1117/weighted-gray-codon-external-validation"
+  github_release_url: "https://github.com/Observer1117/weighted-gray-codon-external-validation/releases/tag/v1.0.0"
+
+dates:
+  display_date: "2026-08-01"
+  display_date_meaning: "Article v1.0.0 release date."
+  manuscript_or_release_date: "2026-08-01"
+  github_release_published_at: "2026-08-01T07:59:42Z"
+  metadata_revision_date: null
+
+license_scope:
+  - scope: "manuscript-author-figures-results-documentation"
+    license: "CC-BY-4.0"
+  - scope: "original-code"
+    license: "MIT"
+  - scope: "third-party-data-and-reference-material"
+    license: "source-specific-terms"
+
+scientific_status:
+  summary: >-
+    External grouped validation preprint reporting a negative benchmark: the
+    fixed codon metric showed no practically meaningful independent or
+    incremental predictive value for missense functional effects on the frozen
+    saturation-genome-editing panel. This does not invalidate the exact finite
+    mathematical results of the companion Article I.
+  result_class: "negative-benchmark"
+  claim_boundary_path: "README.md"
+  reproducibility_path: "PROTOCOL.md"
+  companion_work_id: "WGCG-1.0.0"
+
+wordpress:
+  content_type: "research_output"
+  slug: "weighted-gray-codon-external-validation"
+  site_path: "/research/weighted-gray-codon-external-validation/"
+  priority: 4
+  badges:
+    - "Preprint"
+    - "Negative result"
+    - "v1.0.0"
+    - "OSF DOI"
+    - "Not peer reviewed"
+
+provenance:
+  citation_source: "CITATION.cff"
+  readme_source: "README.md"
+  source_author_affiliation: "Independent Researcher, Lithuania"
+  normalization_note: >-
+    The website layer separates the canonical role and Vilnius location while
+    preserving the historical CFF affiliation string as provenance.
