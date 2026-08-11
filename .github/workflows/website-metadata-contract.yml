@@ -1,0 +1,41 @@
+name: Website metadata contract
+
+on:
+  pull_request:
+    paths: ['metadata/website_metadata.yaml', 'CITATION.cff', '.github/workflows/website-metadata-contract.yml']
+  push:
+    branches: [main]
+    paths: ['metadata/website_metadata.yaml', 'CITATION.cff']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify normalized website metadata
+        shell: bash
+        run: |
+          ruby <<'RUBY'
+          require 'yaml'
+          m = YAML.safe_load(File.read('metadata/website_metadata.yaml'), aliases: false)
+          required = %w[schema work author project publication dates license_scope scientific_status wordpress provenance]
+          abort('missing top-level keys') unless required.all? { |k| m.key?(k) }
+          abort('wrong schema') unless m.dig('schema','name') == 'observer-research-output' && m.dig('schema','version') == '1.0.0'
+          a = m.fetch('author')
+          expected = {'given_name'=>'Stassis','family_name'=>'Stashkevichyus','display_name'=>'Stassis Stashkevichyus','role'=>'Independent Researcher','location'=>'Vilnius, Lithuania','orcid'=>'https://orcid.org/0009-0000-2294-705X','email'=>'theobserver.of.multiverses@proton.me'}
+          expected.each { |k,v| abort("author mismatch: #{k}") unless a[k] == v }
+          p = m.fetch('project'); abort('project mismatch') unless p['name']=='The Observer of Multiverses' && p['website']=='https://theobserverofmultiverses.info' && p['author_entity']==false
+          w = m.fetch('work'); abort('peer review mismatch') unless w['peer_reviewed']==false
+          pub = m.fetch('publication')
+          abort('invalid release status') unless %w[public-research-corpus metadata-successor-of-frozen-preprint release-candidate preprint].include?(pub['release_status'])
+          abort('invalid review status') unless %w[not-peer-reviewed independent-specialist-review-pending].include?(pub['review_status'])
+          abort('repository URL mismatch') unless pub['repository_url'] == "https://github.com/#{ENV.fetch('GITHUB_REPOSITORY')}"
+          ls = m.fetch('license_scope'); abort('missing licenses') unless ls.is_a?(Array) && !ls.empty? && ls.all? { |e| !e['scope'].to_s.empty? && !e['license'].to_s.empty? }
+          wp = m.fetch('wordpress'); abort('WordPress contract mismatch') unless wp['content_type']=='research_output' && wp['site_path'].to_s.start_with?('/research/') && !wp['slug'].to_s.empty?
+          cff = File.read('CITATION.cff')
+          abort('CFF title mismatch') unless cff.match?(/^title:\s*["']?#{Regexp.escape(w['title'])}["']?\s*$/)
+          abort('CFF version mismatch') unless cff.match?(/^version:\s*["']?#{Regexp.escape(w['metadata_record_version'].to_s)}["']?\s*$/)
+          abort('CFF identity mismatch') unless cff.include?('0009-0000-2294-705X') && cff.include?('Stashkevichyus') && cff.include?('Stassis')
+          puts "Website metadata contract verified for #{w['id']}."
+          RUBY
